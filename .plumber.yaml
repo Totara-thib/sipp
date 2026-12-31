@@ -1,0 +1,29 @@
+# Settings of .github/workflows/plumber.yml, only what differs from the defaults:
+# https://github.com/getplumber/plumber/blob/main/defaultConfig/.plumber.yaml
+extends: plumber:default
+version: "2.0"
+
+github:
+  controls:
+    # The actions from outside GitHub, Docker and Plumber that the workflows use.
+    # A new one is reported until it is added here.
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        - codespell-project/actions-codespell
+        - ncipollo/release-action
+        - Swatinem/rust-cache
+        - vapier/coverity-scan-action
+
+    # The next two read repository settings that only an admin can change
+    # (Settings > Rules > Rulesets). Delete each one once its ruleset exists.
+
+    # A ruleset on master that blocks force pushes and deletions. Direct pushes
+    # can stay allowed.
+    branchMustBeProtected:
+      enabled: false
+
+    # A ruleset on all tags that restricts creations, updates and deletions,
+    # with whoever tags the releases on its bypass list.
+    tagMustBeProtected:
+      enabled: false

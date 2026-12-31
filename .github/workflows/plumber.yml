@@ -1,0 +1,27 @@
+name: Plumber
+on:
+  push:
+    branches: [master, '3.*']
+  pull_request:
+# A newer push or merge supersedes the runs before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  plumber:
+    name: Check the workflows
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      actions: read # the workflow states and one run log, to prove what the default token can do
+      security-events: write # the findings go to Code Scanning
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getplumber/plumber@v0.7.40
+        with:
+          min-points: 85
+          # A pull request from a fork has a read-only token, so nothing is uploaded there
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
